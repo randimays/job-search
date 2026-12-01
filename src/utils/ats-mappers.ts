@@ -6,6 +6,7 @@ import type {
   DayforceJobApiFormat,
   GemJobsApiFormat,
   GreenhouseJobApiFormat,
+  HireHiveJobApiFormat,
   JobviteJobApiFormat,
   KulaJobApiFormat,
   LeverJobApiFormat,
@@ -16,10 +17,9 @@ import type {
   SmartRecruitersJobApiFormat,
   WordpressJobApiFormat,
   WorkableJobApiFormat,
-  WorkdayJobApiFormat
 } from '../types/job-api-format';
 import type { Job } from '../types';
-import { cleanUpAPIString, createAPIDate, determinePublishDateForWorkday } from '.';
+import { cleanUpAPIString, createAPIDate } from '.';
 
 // -------- Mappers
 // Used to map an API response to a Job type for easy formatting
@@ -51,12 +51,12 @@ export const breezyMapper = (job: BreezyJobApiFormat): Job => ({
   url: job.url
 });
 
-export const clearCompanyMapper = (job: ClearCompanyJobApiFormat): Job => ({
-  companyName: job.brandName,
+export const clearCompanyMapper = (job: ClearCompanyJobApiFormat, companyName: string): Job => ({
+  companyName,
   id: job.id,
-  published: createAPIDate(job.openDate), 
+  published: createAPIDate(), // ClearCompany does not have published dates
   title: cleanUpAPIString(job.positionTitle),
-  updated: createAPIDate(job.postedDate),
+  updated: createAPIDate(), // ClearCompany does not have updated dates
   url: job.applyLink
 });
 
@@ -85,6 +85,15 @@ export const greenhouseMapper = (job: GreenhouseJobApiFormat): Job => ({
   title: cleanUpAPIString(job.title),
   updated: createAPIDate(job.updated_at),
   url: cleanUpAPIString(job.absolute_url),
+});
+
+export const hireHiveMapper = (job: HireHiveJobApiFormat, companyName: string): Job => ({
+  companyName,
+  id: job.id.toString(),
+  published: createAPIDate(job.createdDate),
+  title: cleanUpAPIString(job.title),
+  updated: createAPIDate(job.publishedDate),
+  url: cleanUpAPIString(job.hostedUrl),
 });
 
 export const jobviteMapper = (job: JobviteJobApiFormat, companyName: string): Job => ({
@@ -176,32 +185,3 @@ export const workableMapper = (job: WorkableJobApiFormat, companyName: string): 
   updated: createAPIDate(job.published_on),
   url: job.url
 });
-
-export const workdayMapper = (job: WorkdayJobApiFormat, companyName: string): Job => {
-  let id = '';
-  let slug: string = '';
-
-  if (job?.externalPath) {
-    slug = job.externalPath;
-  } else if (job?.url) {
-    slug = job.url;
-  }
-
-  if (slug) {
-    const splitSlug = slug.split('_');
-    id = splitSlug[splitSlug.length - 1];
-  }
-
-  if (!id) {
-    console.log('job without id: ', job);
-  }
-  
-  return {
-    companyName,
-    id,
-    published: determinePublishDateForWorkday(job.postedOn, companyName),
-    title: cleanUpAPIString(job.title),
-    updated: determinePublishDateForWorkday(job.postedOn, companyName),
-    url: job.url
-  };
-};

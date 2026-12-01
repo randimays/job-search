@@ -17,7 +17,6 @@ import {
   smartRecruitersHandler,
   wordpressHandler,
   workableHandler,
-  workdayHandler
 } from '../../utils/ats-handlers';
 import { AshbyMock } from '../../mock/ashby';
 import { BambooMock } from '../../mock/bamboo';
@@ -34,7 +33,6 @@ import { PinpointMock } from '../../mock/pinpoint';
 import { RecruiteeMock } from '../../mock/recruitee';
 import { RipplingMock } from '../../mock/rippling';
 import { WorkableMock } from '../../mock/workable';
-import { WorkdayMock } from '../../mock/workday';
 import { WordpressMock } from '../../mock/wordpress';
 import { SmartRecruitersMock } from '../../mock/smartrecruiters';
 
@@ -100,13 +98,13 @@ describe('handlers', () => {
 
   describe('breezyHandler', () => {
     it('handles empty jobs array', () => {
-      expect(breezyHandler([])).toEqual([]);
+      expect(breezyHandler([], 'Switchboard')).toEqual([]);
     });
   
     it('correctly filters a list of jobs per the given keywords', () => {
       const jobs = BreezyMock;
   
-      expect(breezyHandler(jobs)).toEqual([
+      expect(breezyHandler(jobs, 'Switchboard')).toEqual([
         {
           companyName: 'Switchboard',
           id: '5720a5741f80',
@@ -121,43 +119,43 @@ describe('handlers', () => {
 
   describe('clearCompanyHandler', () => {
     it('handles empty jobs array', () => {
-      expect(clearCompanyHandler([])).toEqual([]);
+      expect(clearCompanyHandler([], 'Ad Hoc')).toEqual([]);
     });
   
     it('correctly filters a list of jobs per the given keywords', () => {
       const jobs = ClearCompanyMock;
   
-      expect(clearCompanyHandler(jobs)).toEqual([
+      expect(clearCompanyHandler(jobs, 'Ad Hoc')).toEqual([
         {
           companyName: 'Ad Hoc',
           id: 'f71c1213-fe6a-9202-9704-206536d822c5',
-          published: new Date('2026-10-26T00:00:00'),
+          published: new Date('2026-10-13T17:00:00.000Z'),
           title: 'Senior Software Engineer - Front End/Back End (Library of Congress)',
-          updated: new Date('2026-10-26T00:00:00'),
+          updated: new Date('2026-10-13T17:00:00.000Z'),
           url: 'https://adhoc.clearcompany.com/careers/jobs/f71c1213-fe6a-9202-9704-206536d822c5/apply?source=CJB-0'
         },
         {
           companyName: 'Ad Hoc',
           id: '3c96b712-1954-c370-8b20-63c8139925f5',
-          published: new Date('2026-10-26T00:00:00'),
+          published: new Date('2026-10-13T17:00:00.000Z'),
           title: 'Software Engineer III - Back End (Library of Congress)',
-          updated: new Date('2026-10-26T00:00:00'),
+          updated: new Date('2026-10-13T17:00:00.000Z'),
           url: 'https://adhoc.clearcompany.com/careers/jobs/3c96b712-1954-c370-8b20-63c8139925f5/apply?source=CJB-0'
         },
         {
           companyName: 'Ad Hoc',
           id: '91c3f9ee-f8e1-1f08-8091-c42dda76fd68',
-          published: new Date('2026-10-08T00:00:00'),
+          published: new Date('2026-10-13T17:00:00.000Z'),
           title: 'Senior Software Engineer - Full Stack (Ruby on Rails)',
-          updated: new Date('2026-10-08T00:00:00'),
+          updated: new Date('2026-10-13T17:00:00.000Z'),
           url: 'https://adhoc.clearcompany.com/careers/jobs/91c3f9ee-f8e1-1f08-8091-c42dda76fd68/apply?source=CJB-0'
         },
         {
           companyName: 'Ad Hoc',
           id: 'bc376ffe-7a04-fab0-ec9c-fd27dc141683',
-          published: new Date('2026-10-06T00:00:00'),
+          published: new Date('2026-10-13T17:00:00.000Z'),
           title: 'Software Engineer III - Full Stack (Drupal)',
-          updated: new Date('2026-10-06T00:00:00'),
+          updated: new Date('2026-10-13T17:00:00.000Z'),
           url: 'https://adhoc.clearcompany.com/careers/jobs/bc376ffe-7a04-fab0-ec9c-fd27dc141683/apply?source=CJB-0'
         }
       ])
@@ -166,13 +164,13 @@ describe('handlers', () => {
 
   describe('dayforceHandler', () => {
     it('handles empty jobs array', () => {
-      expect(dayforceHandler([])).toEqual([]);
+      expect(dayforceHandler([], 'Stretto')).toEqual([]);
     });
   
     it('correctly filters a list of jobs per the given keywords', () => {
       const jobs = DayforceMock;
   
-      expect(dayforceHandler(jobs)).toEqual([
+      expect(dayforceHandler(jobs, 'Stretto')).toEqual([
         {
           companyName: 'Stretto',
           id: '179',
@@ -208,13 +206,13 @@ describe('handlers', () => {
   
   describe('greenhouseHandler', () => {
     it('handles empty jobs array', () => {
-      expect(greenhouseHandler([])).toEqual([]);
+      expect(greenhouseHandler([], 'Capital Technology Group')).toEqual([]);
     });
   
     it('correctly filters a list of jobs per the given keywords', () => {
       const jobs = GreenhouseMock;
   
-      expect(greenhouseHandler(jobs)).toEqual([
+      expect(greenhouseHandler(jobs, 'Capital Technology Group')).toEqual([
         {
           companyName: 'Capital Technology Group',
           id: '5147833007',
@@ -480,27 +478,6 @@ describe('handlers', () => {
           title: 'Senior Software Engineer',
           updated: new Date('2026-06-30'),
           url: 'https://apply.workable.com/j/E3D5CEAFC4',
-        }
-      ]);
-    });
-  });
-
-  describe('workdayHandler', () => {
-    it('handles empty jobs array', () => {
-      expect(workdayHandler([], 'Capital One')).toEqual([]);
-    });
-  
-    it('correctly filters a list of jobs per the given keywords', () => {
-      const jobs = WorkdayMock;
-  
-      expect(workdayHandler(jobs, 'Capital One')).toEqual([
-        {
-          companyName: 'Capital One',
-          id: 'JR101609',
-          published: new Date('2026-09-19T17:00:00.000Z'),
-          title: 'Senior Software Engineer I, Insurance Services',
-          updated: new Date('2026-09-19T17:00:00.000Z'),
-          url: '/job/IN-Remote/Senior-Software-Engineer-I--Insurance-Services_JR101609',
         }
       ]);
     });

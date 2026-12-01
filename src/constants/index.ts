@@ -23,11 +23,11 @@ export const ROLE_MATCHERS = [
 // seniority levels or types that aren't a match
 const SENIORITY_EXCLUSIONS = [
   'apprentice',
-  'architect',
+  // 'architect',
   // 'associate',
   'director',
   // 'early career',
-  'founding',
+  // 'founding',
   'head',
   // 'intern',
   // 'internship',
@@ -37,7 +37,7 @@ const SENIORITY_EXCLUSIONS = [
   'manager',
   // 'principal', // temp
   'sales',
-  'staff',
+  // 'staff',
   'supervisor',
   'vice president',
   'volunteer',
@@ -46,7 +46,7 @@ const SENIORITY_EXCLUSIONS = [
 
 const RESUME_DROP_KEYWORDS = [
   'evergreen',
-  'future',
+  // 'future',
   'interest',
   'pool',
   'resume',
@@ -55,12 +55,15 @@ const RESUME_DROP_KEYWORDS = [
 
 export const NON_US_LOCATIONS = [
   'Argentina',
+  'Australia',
   'Brazil',
   'Bulgaria',
   'Canada',
   'Chile',
   'China',
   'Colombia',
+  'Costa Rica',
+  'Ecuador',
   'Finland',
   'France',
   'Germany',
@@ -79,6 +82,7 @@ export const NON_US_LOCATIONS = [
   'Poland',
   'Portugal',
   'Romania',
+  'Singapore',
   'Slovenia',
   'South Africa',
   'Spain',
@@ -90,6 +94,7 @@ export const NON_US_LOCATIONS = [
   'UK',
   'United Arab Emirates',
   'United Kingdom',
+  'Vietnam',
   ...COMMON_NON_US_CITIES,
 ];
 

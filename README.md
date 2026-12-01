@@ -9,52 +9,47 @@ I used AI to help me with parts of the code and troubleshooting, but this code i
 - A spreadsheet called `jobBoards.csv` in the `data` folder with data in three columns (do **NOT** add a row for column titles):
   1. The job provider (e.g. "Greenhouse")
   2. The company identifier used in the GET call to Greenhouse to retrieve jobs for the company (e.g. `capitaltg`)
-  3. The name of the company (optional, not used in the code but is helpful for reference when editing the spreadsheet)
+  3. The name of the company
 - Node v24+
+- npm
 
 ## How to run/use this project
 
 1. Pull down the code for the project from Github
 2. Run `npm install` within the `job-search` directory
 3. Confirm that you have version 24 or later of Node installed
-4. Create the spreadsheet as per the **Requirements** section above and replace the `data > jobBoards.csv` spreadsheet with your own
+4. Create the spreadsheet as per the **Requirements** section above and add a `data > jobBoards.csv` spreadsheet of your own
 5. Review the `src/constants` files for keywords (`domain-role-exclusions.ts`, `eng-ignore-types.ts` and `index.ts`) and add your `ROLE_MATCHERS`, which are keywords pertaining to job titles you'd like to see in your matches
 6. Next, add the components for `ROLE_EXCLUSIONS`, which are keywords pertaining to job titles you'd like to filter out of your matches
-7. Run `npm run dev` to spin up the local server
-8. Navigate to `http://localhost:5173` in your browser
+7. Run `npm run dev` to spin up the local web server
+8. Run `npm run start:node` to spin up the json-server (for dismissing jobs)
+9. Navigate to `http://localhost:5173` in your browser
 
 ## Acceptance Criteria (also WIP)
 
-- Wire up a full job flow for one company that filters out all irrelevant jobs (non-software-engineer, non-remote or not San Antonio, TX area) and evaluates whether they've been seen before.
-- For each job that has not been seen before, give me the option to mark it as not a match,and never show me the job again
-- Make sure that companies that do not have any matching jobs have a blank/empty state and do not error out
-- For each job, display the title, when it was first published (if that data is available) and last updated, and give a link to the job posting
-- If the published date is not available, add the date the data was first fetched by this application and note that on the date
-- For each job, give me the option to evaluate it against my resume/cover letter qualifications and soft skills using a score from 0-100. Allow me to put a numerical threshold on the match percentage (say, minimum 65%) before recommending I apply to the job
-- If a job is older than a month, flag it as "Old post"
-- Group jobs by company
-- Implement caching so subsequent page reloads do not re-call any APIs (data should live for 24 hours, how long does browser keep them around for?)
-- For later than MVP, create a spreadsheet of all of the companies by their job boards with their identifier and make constants for each one that has an API available (Greenhouse, Ashby, etc.)
-- Separate out bookmarks where there is no API to call the job board and I'll need to keep checking those manually
-- Use a local SQLite database to store data that is pulled that matches the requirements (is remote engineering job). The company name and ID for the posting should be unique
-- If the job no longer returns from the API, it should be deleted from the database
-- If I mark that I am not a match or not interested in a job, it should be deleted from the database
-- The table displaying on the screen should be information from the SQLite database, not from the APIs themselves.
-- Have a section for omitted job titles so the person filling in the keywords can make sure they aren't filtering out anything they want to see
-- Add a loading state when the jobs are fetching so it's clear that service calls are being made. Should I add a progress bar for this?
-- Implement a dark mode
-- Add filters, search for homepage
-- Refine the remote/virtual filters for each ATS to filter out other countries
-- Create a button for "I've already applied" to remove a job from the list
-- Add linting rules
-- Make sure that companies that are flagged as no jobs / no matching jobs actually have a successful service call
-- Test for performance, see where bottlenecks are and improve caching, fetching and retries
-- Fix all the "any" types
-- Make links out of the omitted jobs so if anything comes up in there that I'm interested in, I can go directly to it
-  -Troubleshoot the Paylocity listings, they don't all fire even after retries, or come back blank
-  - Make sure that if there are no jobs to show, the table header doesn't show
-
-## Notes
+- [x] Show a view that filters out all irrelevant jobs (based on my keywords and preferences)
+- [x] For each job, give me the option to dismiss it as not a match, and never show the job again
+- [x] Companies that do not have any matching jobs have a blank/empty state and do not error out
+- [x] Job-specific display and interactivity
+  - [x] Title
+  - [x] Company
+  - [x] First published (if available; fallback: yesterday's date)
+  - [x] Last updated (if available; fallback: yesterday's date)
+  - [x] Link to the job posting
+  - [x] Button to dismiss the job
+- [ ] If a job is older than a month, flag it as "Old post"
+- [x] Dropdown to filter jobs by company
+- [ ] Implement caching so subsequent page reloads do not re-call any APIs (data should live for 24 hours, how long does browser keep them around for?)
+- [x] Display a section for omitted job titles so I can evaluate whether my keywords are filtering as expected
+- [x] Display a loading state when the jobs are fetching
+- [ ] Implement a dark mode
+- [ ] Add filters, search for homepage
+- [x] Refine the remote/virtual filters for each ATS to filter out other countries
+- [ ] Configure linting rules
+- [ ] Fix all the `any` types
+- [ ] Make links out of the omitted jobs so if anything comes up in there that I'm interested in, I can go directly to it
+- [ ] Troubleshoot the Paylocity listings, they don't all fire even after retries, or come back blank
+- [ ] Make sure that if there are no jobs to show, the table header doesn't show
 
 ## Supported ATS Platforms
 
@@ -65,6 +60,7 @@ I used AI to help me with parts of the code and troubleshooting, but this code i
 - Dayforce
 - Gem
 - Greenhouse
+- HireHive
 - Jobvite
 - Kula
 - Lever
@@ -75,9 +71,13 @@ I used AI to help me with parts of the code and troubleshooting, but this code i
 - SmartRecruiters
 - Wordpress
 - Workable
-- Workday
 
 ## ATS Platforms Not Supported
+
+These platforms are not supported for a variety of reasons, such as:
+
+1. They do not have a public API to fetch jobs
+2. There is a public API available, but security on their pages prevents automatic fetching without browser verification
 
 - ADP
 - Dover
@@ -86,3 +86,9 @@ I used AI to help me with parts of the code and troubleshooting, but this code i
 - ICIMS
 - iSolvedHire
 - JazzHR
+- Paycor
+- SparkHire / CoMeet Careers
+- TrakStar
+- TriNet Hire
+- Ultipro
+- Workday

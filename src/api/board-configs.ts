@@ -7,6 +7,7 @@ import {
   dayforceHandler,
   gemHandler,
   greenhouseHandler,
+  hireHiveHandler,
   jobviteHandler,
   kulaHandler,
   leverHandler,
@@ -17,7 +18,6 @@ import {
   smartRecruitersHandler,
   wordpressHandler,
   workableHandler,
-  workdayHandler
 } from '../utils/ats-handlers';
 import {
   AshbySchema,
@@ -27,6 +27,7 @@ import {
   DayforceSchema,
   GemSchema,
   GreenhouseSchema,
+  HireHiveSchema,
   JobviteSchema,
   KulaSchema,
   LeverSchema,
@@ -37,7 +38,6 @@ import {
   SmartRecruitersSchema,
   WordpressSchema,
   WorkableSchema,
-  WorkdaySchema
 } from '../types/job-api-format';
 import type { Job } from '../types';
 import { parseJobs } from '../utils/parse-jobs';
@@ -114,6 +114,16 @@ https://careers-api.clearcompany.com/v1/${board_token}?pageIndex=0&pageSize=10&s
     parse: async response => {
       const body: unknown = (await response.json()).jobs;
       return parseJobs(GreenhouseSchema, body, 'Greenhouse');
+    },
+    concurrency: 200
+  },
+  {
+    handler: hireHiveHandler,
+    name: 'HireHive',
+    url: (board_token: string): string => `https://${board_token}.hirehive.com/api/v1/jobs`,
+    parse: async response => {
+      const body: unknown = (await response.json()).jobs;
+      return parseJobs(HireHiveSchema, body, 'HireHive');
     },
     concurrency: 200
   },
@@ -223,19 +233,5 @@ https://careers-api.clearcompany.com/v1/${board_token}?pageIndex=0&pageSize=10&s
       const body: unknown = (await response.json()).jobs;
       return parseJobs(WorkableSchema, body, 'Workable');
     }
-  },
-  {
-    handler: workdayHandler,
-    name: 'Workday',
-    url: (board_token: string): string => {
-      const [tenant, shard, site] = board_token.split(';');
-
-      return `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`;
-    },
-    parse: async response => {
-      const body: unknown = (await response.json());
-      return parseJobs(WorkdaySchema, body, 'Workday');
-    },
-    concurrency: 100
   },
 ];

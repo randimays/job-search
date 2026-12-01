@@ -1,7 +1,6 @@
-import express from 'express';
+
 import db from './db';
 
-const app = express();
 app.use(express.json());
 
 app.get('/api/jobs', (req, res) => {

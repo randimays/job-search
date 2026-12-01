@@ -17,7 +17,6 @@ import {
   smartRecruitersMapper,
   wordpressMapper,
   workableMapper,
-  workdayMapper,
 } from '../../utils/ats-mappers';
 import { AshbyMock } from '../../mock/ashby';
 import { BambooMock } from '../../mock/bamboo';
@@ -35,7 +34,6 @@ import { RecruiteeMock } from '../../mock/recruitee';
 import { RipplingMock } from '../../mock/rippling';
 import { WordpressMock } from '../../mock/wordpress';
 import { WorkableMock } from '../../mock/workable';
-import { WorkdayMock } from '../../mock/workday';
 import { SmartRecruitersMock } from '../../mock/smartrecruiters';
 
 describe('mappers', () => {
@@ -100,15 +98,15 @@ describe('mappers', () => {
     const expectedCCReturn = {
       companyName: 'Ad Hoc',
         id: '91020e58-a041-db04-89e4-3ace24bddae5',
-        published: new Date('2026-10-26T00:00:00'),
+        published: new Date('2026-10-13T17:00:00.000Z'),
         title: 'Senior Quality Assurance Engineer',
-        updated: new Date('2026-10-26T00:00:00'),
+        updated: new Date('2026-10-13T17:00:00.000Z'),
         url: 'https://adhoc.clearcompany.com/careers/jobs/91020e58-a041-db04-89e4-3ace24bddae5/apply?source=CJB-0'
     };
 
     it('properly formats an API entry from ClearCompany', () => {
       const mockEntry = ClearCompanyMock[0];
-      expect(clearCompanyMapper(mockEntry)).toEqual(expectedCCReturn);
+      expect(clearCompanyMapper(mockEntry, 'Ad Hoc')).toEqual(expectedCCReturn);
     });
   });
 
@@ -317,36 +315,6 @@ describe('mappers', () => {
     it('properly formats an API entry from Workable', () => {
       const mockEntry = WorkableMock[0];
       expect(workableMapper(mockEntry, 'Atria Health')).toEqual(expectedWorkableReturn);
-    });
-  });
-
-  describe('workdayMapper', () => {
-    const expectedWorkdayReturn = {
-      companyName: 'Atria Health',
-      id: 'JR101655',
-      published: new Date('2026-09-29T17:00:00.000Z'),
-      title: 'Sr. Manager of Support Operations, Inspection',
-      updated: new Date('2026-09-29T17:00:00.000Z'),
-      url: '/job/US-WA-Remote---Non-Seattle/Sr-Manager-of-Support-Operations--Inspection_JR101655',
-    };
-
-    it('properly formats an API entry from Workday', () => {
-      const mockEntry = WorkdayMock[0];
-      expect(workdayMapper(mockEntry, 'Atria Health')).toEqual(expectedWorkdayReturn);
-    });
-
-    it('properly handles missing ID', () => {
-      const mockWithoutId = {
-        ...WorkdayMock[0],
-        externalPath: '',
-        url: '',
-      };
-
-      expect(workdayMapper(mockWithoutId, 'Atria Health')).toEqual({
-        ...expectedWorkdayReturn,
-        id: '',
-        url: '',
-      });
     });
   });
 });

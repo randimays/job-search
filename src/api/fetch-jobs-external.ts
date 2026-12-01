@@ -141,90 +141,15 @@ const fetchJobsUncached = async (
   }
 };
 
-const createLimiter = (max: number) => {
-  let active = 0;
-  const waiting: Array<() => void> = [];
-
-  const release = () => {
-    const next = waiting.shift();
-
-    if (next) {
-      next(); // hand the slot straight to the next waiter
-
-      return;
-    }
-
-    active--;
-  };
-
-  return async <T>(task: () => Promise<T>): Promise<T> => {
-    if (active < max) {
-      active++;
-    } else {
-      await new Promise<void>(resolve => waiting.push(resolve));
-    }
-
-    try {
-      return await task();
-    } finally {
-      release();
-    }
-  };
-};
-
-const limitWorkday = createLimiter(4);
-
-export const fetchWorkdayJobs = async (rowData: string, companyName: string): Promise<Job[]> => {
-  const config = BOARD_CONFIGS.filter(board => board.name === 'Workday')?.[0];
-  const companyUrl = config.url(rowData);
-  const limit = 20;
-  const postings: any[] = [];
-  let total = Infinity;
-
-  for (let offset = 0; offset < total; offset += limit) {
-    const response = await limitWorkday(() => fetchWithRetry(`/api/workday?url=${encodeURIComponent(companyUrl)}`, 3, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ appliedFacets: {}, limit, offset, searchText: '' })
-    }));
-
-    if (!response.ok) {
-      throw new Error(`${response.status} ${response.statusText} for ${companyUrl}`);
-    }
-
-    const data = await response.json();
-
-    if (offset === 0) {
-      total = data.total; // total is reliable on the first page only
-    }
-
-    if (!data.jobPostings?.length) {
-      break;
-    }
-
-    postings.push(...data.jobPostings);
-  }
-
-  const { origin } = new URL(companyUrl);
-  const site = companyUrl.split('/')[6]; // https:, '', host, wday, cxs, tenant, site
-
-  return config.handler(
-    postings.map(p => ({ ...p, url: `${origin}/${site}${p.externalPath}` })),
-    companyName,
-  );
-};
-
 export const fetchJobs = (boardName: string, companyIdentifier: string, companyName: string): Promise<Job[]> => {
   const key = `${boardName}:${companyIdentifier}`;
 
   if (!cache.has(key)) {
-    const request = (boardName === 'Workday'
-      ? fetchWorkdayJobs(companyIdentifier, companyName)
-      : fetchJobsUncached(boardName, companyIdentifier, companyName)
-    ).catch(error => {
-      cache.delete(key); // allow a retry after failures
-      throw error;
-    });
+    const request = fetchJobsUncached(boardName, companyIdentifier, companyName)
+      .catch(error => {
+        cache.delete(key); // allow a retry after failures
+        throw error;
+      });
 
     cache.set(key, request);
   }

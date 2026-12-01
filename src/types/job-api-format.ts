@@ -44,13 +44,11 @@ export const BreezySchema = z.object({
 export const ClearCompanySchema = z.object({
   id: z.string(),
   positionTitle: z.string(),
-  openDate: z.string(),
-  postedDate: z.string(),
   locations: z.array(z.object({
     country: z.string().nullish(),
-    isRemote: z.boolean().nullish()
-  })),
-  brandName: z.string(),
+    isNationwide: z.boolean().nullish()
+  })).optional(),
+  location: z.string().optional(),
   applyLink: z.httpUrl(),
 });
 
@@ -81,7 +79,7 @@ export const GemSchema = z.object({
 });
 
 export const GreenhouseSchema = z.object({
-  absolute_url: z.string(),
+  absolute_url: z.httpUrl(),
   company_name: z.string(),
   first_published: z.string(),
   id: z.number(),
@@ -92,10 +90,22 @@ export const GreenhouseSchema = z.object({
   updated_at: z.string()
 });
 
+export const HireHiveSchema = z.object({
+  createdDate: z.number(),
+  country: z.object({
+    name: z.string()
+  }),
+  hostedUrl: z.httpUrl(),
+  id: z.number(),
+  location: z.string(),
+  publishedDate: z.number(),
+  title: z.string(),
+});
+
 export const JobviteSchema = z.object({
   created_x0020_on: z.string().nullish(),
   date: z.string(),
-  'detail-url': z.string(),
+  'detail-url': z.httpUrl(),
   id: z.string(),
   location: z.string(),
   remote_x0020_type: z.string().nullish(),
@@ -125,7 +135,7 @@ export const LeverSchema = z.object({
   text: z.string(),
   country: z.string(),
   workplaceType: z.string(),
-  hostedUrl: z.string(),
+  hostedUrl: z.httpUrl(),
 });
 
 export const PaylocitySchema = z.object({
@@ -155,13 +165,13 @@ export const RecruiteeSchema = z.object({
   published_at: z.string(),
   remote: z.boolean(),
   country: z.string(),
-  careers_url: z.string(),
+  careers_url: z.httpUrl(),
 });
 
 export const RipplingSchema = z.object({
   uuid: z.string(),
   name: z.string(),
-  url: z.string(),
+  url: z.httpUrl(),
   workLocation: z.object({
     label: z.string(),
   })
@@ -184,7 +194,7 @@ export const SmartRecruitersSchema = z.object({
 export const WordpressSchema = z.object({
   id: z.number(),
   date: z.string(),
-  link: z.string(),
+  link: z.httpUrl(),
   modified: z.string(),
   title: z.object({
     rendered: z.string()
@@ -198,20 +208,10 @@ export const WorkableSchema = z.object({
   title: z.string(),
   shortcode: z.string(),
   telecommuting: z.boolean(),
-  url: z.string(),
+  url: z.httpUrl(),
   published_on: z.string(),
   created_at: z.string(),
   country: z.string(),
-});
-
-export const WorkdaySchema = z.object({
-  title: z.string(),
-  externalPath: z.string(),
-  locationsText: z.string().nullish(),
-  postedOn: z.string(),
-  bulletFields: z.array(z.string()),
-  remoteType: z.string(),
-  url: z.string()
 });
 
 export type AshbyJobApiFormat = z.infer<typeof AshbySchema>;
@@ -221,6 +221,7 @@ export type ClearCompanyJobApiFormat = z.infer<typeof ClearCompanySchema>;
 export type DayforceJobApiFormat = z.infer<typeof DayforceSchema>;
 export type GemJobsApiFormat = z.infer<typeof GemSchema>;
 export type GreenhouseJobApiFormat = z.infer<typeof GreenhouseSchema>;
+export type HireHiveJobApiFormat = z.infer<typeof HireHiveSchema>;
 export type JobviteJobApiFormat = z.infer<typeof JobviteSchema>;
 export type KulaJobApiFormat = z.infer<typeof KulaSchema>;
 export type LeverJobApiFormat = z.infer<typeof LeverSchema>;
@@ -231,7 +232,6 @@ export type RipplingJobApiFormat = z.infer<typeof RipplingSchema>;
 export type SmartRecruitersJobApiFormat = z.infer<typeof SmartRecruitersSchema>;
 export type WordpressJobApiFormat = z.infer<typeof WordpressSchema>;
 export type WorkableJobApiFormat = z.infer<typeof WorkableSchema>;
-export type WorkdayJobApiFormat = z.infer<typeof WorkdaySchema>;
 
 export type ApiJob =
   AshbyJobApiFormat |
@@ -248,5 +248,4 @@ export type ApiJob =
   RecruiteeJobApiFormat |
   RipplingJobApiFormat |
   WordpressJobApiFormat |
-  WorkableJobApiFormat |
-  WorkdayJobApiFormat;
+  WorkableJobApiFormat;

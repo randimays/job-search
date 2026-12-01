@@ -7,6 +7,11 @@ export interface Job {
   url: string
 }
 
+export interface DismissedJob {
+  companyName: string,
+  jobId: string
+}
+
 export interface CompanyRow {
   provider: string,
   boardToken: string,

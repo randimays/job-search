@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cleanUpAPIString,
-  determinePublishDateForWorkday,
   formatDate,
   isHybridOrOnsite,
   isPotentialJobMatch,
@@ -221,33 +220,6 @@ describe.skip('utils', () => {
     it('correctly handles not explicitly remote or virtual jobs', () => {
       expect(isHybridOrOnsite('LATAM')).toBe(false);
       expect(isHybridOrOnsite('')).toBe(true);
-    });
-  });
-  
-  describe('determinePublishDateForWorkday', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date(2026, 9, 14, 12, 0, 0));
-    });
-  
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-  
-    it('handles a variety of dates correctly', () => {
-      expect(determinePublishDateForWorkday('Posted Today', 'Bonterra').getDate()).toBe(14);
-      expect(determinePublishDateForWorkday('Posted Yesterday', 'Bonterra').getDate()).toBe(13);
-      expect(determinePublishDateForWorkday('Posted 7 Days Ago', 'Bonterra').getDate()).toBe(7);
-      expect(determinePublishDateForWorkday('Posted 16 Days Ago', 'Bonterra').getDate()).toBe(28);
-      expect(determinePublishDateForWorkday('Posted 30+ Days Ago', 'Bonterra').getDate()).toBe(14);
-    });
-
-    it('handles an empty date', () => {
-      expect(determinePublishDateForWorkday('', 'Bonterra').getDate()).toBe(14);
-    });
-
-    it('handles an unusually formatted date', () => {
-      expect(determinePublishDateForWorkday('3 months ago', 'Bonterra').getDate()).toBe(14);
     });
   });
 });

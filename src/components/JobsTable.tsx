@@ -1,93 +1,117 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactElement } from 'react';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import type { Job } from '../types';
 import JobRow from './JobRow';
 import { TABLE_CELL_CLASS } from '../constants';
-import { copyIds } from '../utils/copy-id';
 
 interface JobsTableProps {
   jobs: Job[];
-  setClipboardTextCopied: (copied: boolean) => void;
+  setDismissedJobsFetched: (fetched: boolean) => void;
 }
 
-const JobsTable = ({ jobs, setClipboardTextCopied }: JobsTableProps): ReactElement | string => {
+type JobCategory = 'engineering' | 'design';
+
+interface CategorizedJob {
+  job: Job;
+  category: JobCategory;
+}
+
+const DESIGN_KEYWORDS = ['design'];
+const SENIORITY_KEYWORDS = ['lead', 'principal'];
+const ENGINEERING_KEYWORDS = ['develop', 'engineer'];
+
+// Decides which table a job belongs in, or null if it belongs in neither.
+// Jobs that return null are never shown, so they must not count toward the
+// company dropdown either.
+const categorizeJob = (job: Job): JobCategory | null => {
+  const title = job.title.toLowerCase();
+  const isDesign = DESIGN_KEYWORDS.some((keyword) => title.includes(keyword));
+  const isSeniority = SENIORITY_KEYWORDS.some((keyword) => title.includes(keyword));
+  const isEngineering = ENGINEERING_KEYWORDS.some((keyword) => title.includes(keyword));
+
+  if (isEngineering && isSeniority) {
+    return null;
+  }
+
+  if (isEngineering) {
+    return 'engineering';
+  }
+
+  if (isDesign || isSeniority) {
+    return 'design';
+  }
+
+  return null;
+};
+
+const JobsTable = ({ jobs, setDismissedJobsFetched }: JobsTableProps): ReactElement | string => {
   const [selectedCompany, setSelectedCompany] = useState<string>('All');
 
-  const allJobs = useMemo(() => 
-    [...jobs].sort((a: Job, b: Job) => b.updated.getTime() - a.updated.getTime()),
-    [jobs]
-  );
+  // Only jobs that actually land in a table, newest first
+  const categorizedJobs = useMemo(() => {
+    const sorted = [...jobs].sort((a: Job, b: Job) => b.updated.getTime() - a.updated.getTime());
+    const result: CategorizedJob[] = [];
 
+    for (const job of sorted) {
+      const category = categorizeJob(job);
+
+      if (category) {
+        result.push({ job, category });
+      }
+    }
+
+    return result;
+  }, [jobs]);
+
+  // Built from the jobs that are actually visible, not from the raw list
   const companiesWithJobs = useMemo(() => {
-    const names = new Set(allJobs.map(job => job.companyName));
+    const names = new Set(categorizedJobs.map(({ job }) => job.companyName));
 
     return [...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  }, [allJobs]);
+  }, [categorizedJobs]);
 
-  const jobsToShow = useMemo(
-    () => {
-      if (selectedCompany === 'All') {
-        return allJobs;
-      }
+  const activeCompany = companiesWithJobs.includes(selectedCompany) ? selectedCompany : 'All';
 
-      const jobsForSelectedCompany = allJobs.filter(job => job.companyName === selectedCompany);
+  const visibleJobs = useMemo(() => {
+    if (activeCompany === 'All') {
+      return categorizedJobs;
+    }
 
-      if (selectedCompany && !jobsForSelectedCompany.length) {
-        setSelectedCompany('All');
-      }
-    
-      return jobsForSelectedCompany;
-    }, [allJobs, selectedCompany]
-);
-  
+    return categorizedJobs.filter(({ job }) => job.companyName === activeCompany);
+  }, [categorizedJobs, activeCompany]);
+
+  const engineeringJobs = useMemo(
+    () => visibleJobs.filter(({ category }) => category === 'engineering').map(({ job }) => job),
+    [visibleJobs]
+  );
+
+  const designJobs = useMemo(
+    () => visibleJobs.filter(({ category }) => category === 'design').map(({ job }) => job),
+    [visibleJobs]
+  );
+
+  // Clear a stale selection if that company no longer has anything to show.
+  // The 'All' guard keeps this from looping.
+  useEffect(() => {
+    if (selectedCompany !== 'All' && !companiesWithJobs.includes(selectedCompany)) {
+      setSelectedCompany('All');
+    }
+  }, [selectedCompany, companiesWithJobs]);
+
+  const total = engineeringJobs.length + designJobs.length;
+
   const selectCompany = (e: SelectChangeEvent) => {
     if (e?.target?.value) {
       setSelectedCompany(e.target.value);
     }
   };
-  const DESIGN_KEYWORDS = ['design'];
-  const SENIORITY_KEYWORDS = ['lead', 'principal'];
-  const ENGINEERING_KEYWORDS = ['develop', 'engineer'];
 
-  // inside the component
-  const { designJobs, engineeringJobs } = useMemo(() => {
-    const design: Job[] = [];
-    const engineering: Job[] = [];
-
-    for (const job of jobsToShow) {
-      const title = job.title.toLowerCase();
-      const isDesign = DESIGN_KEYWORDS.some((keyword) => title.includes(keyword));
-      const isSeniority = SENIORITY_KEYWORDS.some((keyword) => title.includes(keyword));
-      const isEngineering = ENGINEERING_KEYWORDS.some((keyword) => title.includes(keyword));
-
-      if (isEngineering && isSeniority) {
-        continue;
-      }
-
-      if (isEngineering) {
-        engineering.push(job);
-      } else if (isDesign || isSeniority) {
-        design.push(job);
-      }
-    }
-
-    return { designJobs: design, engineeringJobs: engineering };
-  }, [jobsToShow]);
-
-  const total = jobsToShow.length;
-
-  const tableCreator = (jobsToShow: Job[], type: string) => {
+  const tableCreator = (jobsForTable: Job[], type: string) => {
     return (
       <>
         <h2 className="mt-6 text-2xl text-center font-bold">{type} Jobs</h2>
-        <button
-          className="w-fit block p-1 my-4 mr-2 cursor-pointer border rounded-md"
-          onClick={() => copyIds([...jobsToShow.map(job => job.id)], setClipboardTextCopied)}
-        >
-          Copy all IDs
-        </button>
         <table className="table-auto mt-6 border border-gray-400 dark:border-gray-500">
           <thead className="text-sm text-left font-semibold">
             <tr>
@@ -95,15 +119,15 @@ const JobsTable = ({ jobs, setClipboardTextCopied }: JobsTableProps): ReactEleme
               <th className={`p-2 ${TABLE_CELL_CLASS}`}>Company Name</th>
               <th className={`p-2 ${TABLE_CELL_CLASS}`}>Title</th>
               <th className={`p-2 ${TABLE_CELL_CLASS}`}>Published</th>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>ID</th>
+              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Dismiss Job</th>
             </tr>
           </thead>
           <tbody className="text-sm">
-            {jobsToShow.map((job, index) => 
+            {jobsForTable.map((job, index) =>
               <JobRow
-                key={job.id ? job.id : index}
+                key={job.id ? `${job.id}-${index}` : index}
                 job={job}
-                setClipboardTextCopied={setClipboardTextCopied}
+                setDismissedJobsFetched={setDismissedJobsFetched}
               />
             )}
           </tbody>
@@ -118,29 +142,29 @@ const JobsTable = ({ jobs, setClipboardTextCopied }: JobsTableProps): ReactEleme
       {companiesWithJobs.length ? (
         <FormControl fullWidth>
           <InputLabel id="selected-company-label">Select company</InputLabel>
-            <Select
-              labelId="selected-company-label"
-              id="selected-company-input"
-              value={selectedCompany}
-              label="Select company"
-              onChange={selectCompany}
-            >
-              <MenuItem value="All">Select a company to filter</MenuItem>
-          {companiesWithJobs.map(company => (
-            <MenuItem
-              key={company}
-              value={company}
-            >
-              {company}
-            </MenuItem>
-          ))}
-        </Select>
+          <Select
+            labelId="selected-company-label"
+            id="selected-company-input"
+            value={activeCompany}
+            label="Select company"
+            onChange={selectCompany}
+          >
+            <MenuItem value="All">Select a company to filter</MenuItem>
+            {companiesWithJobs.map(company => (
+              <MenuItem
+                key={company}
+                value={company}
+              >
+                {company}
+              </MenuItem>
+            ))}
+          </Select>
         </FormControl>
-      ): null}
+      ) : null}
       {engineeringJobs.length ? tableCreator(engineeringJobs, 'Engineering') : null}
       {designJobs.length ? tableCreator(designJobs, 'Design') : null}
     </>
-  )
-}
+  );
+};
 
 export default JobsTable;

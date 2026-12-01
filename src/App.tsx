@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CircularProgress, Snackbar } from '@mui/material';
+import { CircularProgress } from '@mui/material';
 import { prepareForApiCalls } from './api/fetch-jobs-external';
 import JobsTable from './components/JobsTable';
 import { formatDate } from './utils';
 import { parseCsv } from './utils/parse-csv'; // TODO fix this
 import csv from './data/jobBoards.csv?raw';
-import type { Failure, Job } from './types';
+import type { DismissedJob, Failure, Job } from './types';
 import { useJobs } from './store';
 import type { JobsState } from './store';
 import FailuresTable from './components/FailuresTable';
 import OmittedJobs from './components/OmittedJobs';
-import tempIgnoreList from './api/temp-ignore-list';
+import { getDismissedJobs } from './api/dismissed-jobs';
 
 function App() {
   const [allJobs, setAllJobs] = useState<Job[]>([]);
+  const [dismissedJobs, setDismissedJobs] = useState<DismissedJob[]>([]);
+  const [dismissedJobsFetched, setDismissedJobsFetched] = useState(false);
   const [failures, setFailures] = useState<Failure[]>([]);
-  const [clipboardTextCopied, setClipboardTextCopied] = useState(false);
 
   const today = formatDate();
   const omittedTitlesSet = useJobs((state: JobsState) => state.omittedTitles);
@@ -23,13 +24,25 @@ function App() {
   const fetchingJobs = useJobs((state: JobsState) => state.fetchingJobs);
 
   const filteredJobs = useMemo(
-    () => allJobs.filter(job => !tempIgnoreList.some(id => id === job.id)),
-    [allJobs]
+    () => allJobs.filter(job => !dismissedJobs.some(dismissedJob => dismissedJob.jobId === job.id)),
+    [allJobs, dismissedJobs]
   );
-  
-  const closeSnackbar = () => {
-    setClipboardTextCopied(false);
-  };
+
+  useEffect(() => {
+    if (!dismissedJobsFetched) {
+      const fetchDismissedJobs = async () => {
+        const response = await getDismissedJobs();
+        
+        if (response.length) {
+          setDismissedJobs(response);
+        }
+      }
+
+      fetchDismissedJobs()
+        .catch(error => console.error('Fetch dismissed jobs failed: ', error))
+        .finally(() => setDismissedJobsFetched(true));
+    }
+  }, [dismissedJobsFetched]);
 
   useEffect(() => {
     if (!allJobs.length) {
@@ -60,7 +73,12 @@ function App() {
   return (
     <>
       <h1 className="text-3xl text-center font-bold">Job search for {today}</h1>
-      {(!fetchingJobs && filteredJobs) ? <JobsTable jobs={filteredJobs} setClipboardTextCopied={setClipboardTextCopied} /> : null}
+      {(!fetchingJobs && filteredJobs) ? (
+        <JobsTable
+          jobs={filteredJobs}
+          setDismissedJobsFetched={setDismissedJobsFetched}
+        />
+       ) : null}
       {fetchingJobs ? (
         <>
           <div className="w-full flex justify-center">
@@ -78,12 +96,6 @@ function App() {
           <FailuresTable failures={failures} />
         </>
       ) : null}
-      <Snackbar
-        open={clipboardTextCopied}
-        autoHideDuration={1000}
-        onClose={closeSnackbar}
-        message="ID(s) copied!"
-      />
     </>
   );
 }

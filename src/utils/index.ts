@@ -112,7 +112,7 @@ export const isUnitedStates = (titleOrLocation: string | null | undefined): bool
 
 // Checks against the ROLE_MATCHERS and ROLE_EXCLUSIONS lists (in constants.ts)
 // to filter for potential matches by keywords
-export const isPotentialJobMatch = (title: string): boolean => {
+export const isPotentialJobMatch = (title: string, companyName: string): boolean => {
   if (!title || typeof title !== 'string') {
     console.error(`isPotentialJobMatch: invalid or missing job title: ${title}`);
     return false;
@@ -124,8 +124,11 @@ export const isPotentialJobMatch = (title: string): boolean => {
     return false;
   }
 
-  if (!matches.test(normalized) || exclusions.test(normalized)) {
-    omittedTitles.push(normalized);
+  const relevantKeywords = ['design', 'engineer', 'develop'];
+  const normalizedIncludesKeywords = relevantKeywords.some(keyword => normalized.toLowerCase().includes(keyword));
+
+  if ((!matches.test(normalized) || exclusions.test(normalized)) && normalizedIncludesKeywords) {
+    omittedTitles.push(`${normalized} (${companyName})`);
   }
 
   return matches.test(normalized) && !exclusions.test(normalized);
@@ -143,38 +146,4 @@ export const isHybridOrOnsite = (value?: string | null): boolean => {
   }
   
   return /\b(hybrid|on[\s_-]?site|in[\s_-]?office)\b/.test(text);
-};
-
-// Job mapping
-
-export const determinePublishDateForWorkday = (postedOn: string, companyName: string): Date => {
-  if (!postedOn || postedOn === 'Posted Today') {
-    return handleEmptyDate(); 
-  }
-
-  if (postedOn.startsWith('Posted')) {
-    const parts = postedOn.split(' ');
-    const numberInString = parts?.[1];
-    let numberOfDaysAgo: number;
-
-    if (numberInString.includes('+')) { // It says 'Posted 30+ Days Ago'
-      numberOfDaysAgo = 30;
-    } else if (numberInString === 'Yesterday') {
-      numberOfDaysAgo = 1;
-    } else {
-      numberOfDaysAgo = +numberInString;
-    }
-    
-    if (isNaN(numberOfDaysAgo)) {
-      console.error(`determinePublishDateForWorkday: ${numberOfDaysAgo} for ${companyName} is NaN`);
-      return handleEmptyDate(); 
-    }
-
-    const pastDate = new Date();
-    pastDate.setDate(pastDate.getDate() - numberOfDaysAgo);
-
-    return pastDate; 
-  }
-
-  return handleEmptyDate(); 
 };
