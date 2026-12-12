@@ -13,6 +13,8 @@ I used AI to help me with parts of the code and troubleshooting, but this code i
 - Node v24+
 - npm
 
+See data/jobBoards-example.csv for an example of formatting. See **Supported ATS Platforms** and **ATS Platforms Not Supported** for guidance on which ATS platforms can be added to your spreadsheet.
+
 ## How to run/use this project
 
 1. Pull down the code for the project from Github

@@ -124,7 +124,7 @@ export const isPotentialJobMatch = (title: string, companyName: string): boolean
     return false;
   }
 
-  const relevantKeywords = ['design', 'engineer', 'develop'];
+  const relevantKeywords = ['engineer', 'develop'];
   const normalizedIncludesKeywords = relevantKeywords.some(keyword => normalized.toLowerCase().includes(keyword));
 
   if ((!matches.test(normalized) || exclusions.test(normalized)) && normalizedIncludesKeywords) {

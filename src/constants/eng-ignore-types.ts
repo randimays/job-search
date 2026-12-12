@@ -105,7 +105,7 @@ export default () => {
     'strike',
     'system',
     'substation physical',
-    // 'support',
+    'support',
     'tableau',
     'telephony',
     'test process equipment',

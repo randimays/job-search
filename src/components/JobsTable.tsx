@@ -11,86 +11,43 @@ interface JobsTableProps {
   setDismissedJobsFetched: (fetched: boolean) => void;
 }
 
-type JobCategory = 'engineering' | 'design';
-
-interface CategorizedJob {
-  job: Job;
-  category: JobCategory;
-}
-
-const DESIGN_KEYWORDS = ['design'];
-const SENIORITY_KEYWORDS = ['lead', 'principal'];
 const ENGINEERING_KEYWORDS = ['develop', 'engineer'];
 
-// Decides which table a job belongs in, or null if it belongs in neither.
-// Jobs that return null are never shown, so they must not count toward the
-// company dropdown either.
-const categorizeJob = (job: Job): JobCategory | null => {
+// Decides whether a job belongs in the table. Jobs that fail this check are
+// never shown, so they must not count toward the company dropdown either.
+const isEngineeringJob = (job: Job): boolean => {
   const title = job.title.toLowerCase();
-  const isDesign = DESIGN_KEYWORDS.some((keyword) => title.includes(keyword));
-  const isSeniority = SENIORITY_KEYWORDS.some((keyword) => title.includes(keyword));
-  const isEngineering = ENGINEERING_KEYWORDS.some((keyword) => title.includes(keyword));
 
-  if (isEngineering && isSeniority) {
-    return null;
-  }
-
-  if (isEngineering) {
-    return 'engineering';
-  }
-
-  if (isDesign || isSeniority) {
-    return 'design';
-  }
-
-  return null;
+  return ENGINEERING_KEYWORDS.some((keyword) => title.includes(keyword));
 };
 
 const JobsTable = ({ jobs, setDismissedJobsFetched }: JobsTableProps): ReactElement | string => {
   const [selectedCompany, setSelectedCompany] = useState<string>('All');
 
-  // Only jobs that actually land in a table, newest first
-  const categorizedJobs = useMemo(() => {
-    const sorted = [...jobs].sort((a: Job, b: Job) => b.updated.getTime() - a.updated.getTime());
-    const result: CategorizedJob[] = [];
-
-    for (const job of sorted) {
-      const category = categorizeJob(job);
-
-      if (category) {
-        result.push({ job, category });
-      }
-    }
-
-    return result;
-  }, [jobs]);
+  // Only jobs that actually land in the table, newest first
+  const engineeringJobs = useMemo(
+    () => jobs
+      .filter(isEngineeringJob)
+      .sort((a: Job, b: Job) => b.updated.getTime() - a.updated.getTime()),
+    [jobs]
+  );
 
   // Built from the jobs that are actually visible, not from the raw list
   const companiesWithJobs = useMemo(() => {
-    const names = new Set(categorizedJobs.map(({ job }) => job.companyName));
+    const names = new Set(engineeringJobs.map((job) => job.companyName));
 
     return [...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  }, [categorizedJobs]);
+  }, [engineeringJobs]);
 
   const activeCompany = companiesWithJobs.includes(selectedCompany) ? selectedCompany : 'All';
 
   const visibleJobs = useMemo(() => {
     if (activeCompany === 'All') {
-      return categorizedJobs;
+      return engineeringJobs;
     }
 
-    return categorizedJobs.filter(({ job }) => job.companyName === activeCompany);
-  }, [categorizedJobs, activeCompany]);
-
-  const engineeringJobs = useMemo(
-    () => visibleJobs.filter(({ category }) => category === 'engineering').map(({ job }) => job),
-    [visibleJobs]
-  );
-
-  const designJobs = useMemo(
-    () => visibleJobs.filter(({ category }) => category === 'design').map(({ job }) => job),
-    [visibleJobs]
-  );
+    return engineeringJobs.filter((job) => job.companyName === activeCompany);
+  }, [engineeringJobs, activeCompany]);
 
   // Clear a stale selection if that company no longer has anything to show.
   // The 'All' guard keeps this from looping.
@@ -100,40 +57,12 @@ const JobsTable = ({ jobs, setDismissedJobsFetched }: JobsTableProps): ReactElem
     }
   }, [selectedCompany, companiesWithJobs]);
 
-  const total = engineeringJobs.length + designJobs.length;
+  const total = visibleJobs.length;
 
   const selectCompany = (e: SelectChangeEvent) => {
     if (e?.target?.value) {
       setSelectedCompany(e.target.value);
     }
-  };
-
-  const tableCreator = (jobsForTable: Job[], type: string) => {
-    return (
-      <>
-        <h2 className="mt-6 text-2xl text-center font-bold">{type} Jobs</h2>
-        <table className="table-auto mt-6 border border-gray-400 dark:border-gray-500">
-          <thead className="text-sm text-left font-semibold">
-            <tr>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Last Updated</th>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Company Name</th>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Title</th>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Published</th>
-              <th className={`p-2 ${TABLE_CELL_CLASS}`}>Dismiss Job</th>
-            </tr>
-          </thead>
-          <tbody className="text-sm">
-            {jobsForTable.map((job, index) =>
-              <JobRow
-                key={job.id ? `${job.id}-${index}` : index}
-                job={job}
-                setDismissedJobsFetched={setDismissedJobsFetched}
-              />
-            )}
-          </tbody>
-        </table>
-      </>
-    );
   };
 
   return (
@@ -161,8 +90,31 @@ const JobsTable = ({ jobs, setDismissedJobsFetched }: JobsTableProps): ReactElem
           </Select>
         </FormControl>
       ) : null}
-      {engineeringJobs.length ? tableCreator(engineeringJobs, 'Engineering') : null}
-      {designJobs.length ? tableCreator(designJobs, 'Design') : null}
+      {visibleJobs.length ? (
+        <>
+          <h2 className="mt-6 text-2xl text-center font-bold">Engineering Jobs</h2>
+          <table className="table-auto mt-6 border border-gray-400 dark:border-gray-500">
+            <thead className="text-sm text-left font-semibold">
+              <tr>
+                <th className={`p-2 ${TABLE_CELL_CLASS}`}>Last Updated</th>
+                <th className={`p-2 ${TABLE_CELL_CLASS}`}>Company Name</th>
+                <th className={`p-2 ${TABLE_CELL_CLASS}`}>Title</th>
+                <th className={`p-2 ${TABLE_CELL_CLASS}`}>Published</th>
+                <th className={`p-2 ${TABLE_CELL_CLASS}`}>Dismiss Job</th>
+              </tr>
+            </thead>
+            <tbody className="text-sm">
+              {visibleJobs.map((job, index) =>
+                <JobRow
+                  key={job.id ? `${job.id}-${index}` : index}
+                  job={job}
+                  setDismissedJobsFetched={setDismissedJobsFetched}
+                />
+              )}
+            </tbody>
+          </table>
+        </>
+      ) : null}
     </>
   );
 };

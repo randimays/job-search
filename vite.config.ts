@@ -25,7 +25,15 @@ const bamboohrProxy = (): Plugin => ({
         });
 
         if (upstream.status >= 300 && upstream.status < 400) {
+          const { origin } = new URL(`https://${subdomain}.bamboohr.com`);
+          const target = new URL(upstream.headers.get('location') ?? '', origin);
+
           res.statusCode = 404;
+
+          if (target.origin === origin) {
+            return res.end('BambooHR account exists, but it has no public job list');
+          }
+
           return res.end('No BambooHR careers site for that subdomain');
         }
 

@@ -7,7 +7,6 @@ export const TABLE_CELL_CLASS = 'border border-gray-300 dark:border-gray-600';
 // This represents all of the keywords 
 // I would want to see matches for
 export const ROLE_MATCHERS = [
-  'design', // temporary
   'develop', // captures "developer and development"
   'engineer',
   'front end',
@@ -23,21 +22,15 @@ export const ROLE_MATCHERS = [
 // seniority levels or types that aren't a match
 const SENIORITY_EXCLUSIONS = [
   'apprentice',
-  // 'architect',
-  // 'associate',
+  'architect',
   'director',
-  // 'early career',
-  // 'founding',
   'head',
-  // 'intern',
-  // 'internship',
-  // 'junior',
-  // 'lead', // temp
-  // 'leader', // temp
+  'lead',
+  'leader',
   'manager',
-  // 'principal', // temp
+  'principal',
   'sales',
-  // 'staff',
+  'staff',
   'supervisor',
   'vice president',
   'volunteer',
@@ -46,7 +39,7 @@ const SENIORITY_EXCLUSIONS = [
 
 const RESUME_DROP_KEYWORDS = [
   'evergreen',
-  // 'future',
+  'future',
   'interest',
   'pool',
   'resume',
