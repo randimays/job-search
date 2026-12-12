@@ -9,7 +9,6 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "start:db": "json-server -w db.json",
-    "start:node": "nodemon --exec tsx node-fetch.js",
     "test": "vitest",
     "test:coverage": "vitest run --coverage"
   },

@@ -18,13 +18,13 @@ See data/jobBoards-example.csv for an example of formatting. See **Supported ATS
 ## How to run/use this project
 
 1. Pull down the code for the project from Github
-2. Run `npm install` within the `job-search` directory
-3. Confirm that you have version 24 or later of Node installed
-4. Create the spreadsheet as per the **Requirements** section above and add a `data > jobBoards.csv` spreadsheet of your own
+2. Confirm that you have version 24 or later of Node installed, and a recent version of NPM
+3. Run `npm install` within the `job-search` directory
+4. Create the necessary spreadsheet as per the **Requirements** section above and add a `data > jobBoards.csv` spreadsheet of your own
 5. Review the `src/constants` files for keywords (`domain-role-exclusions.ts`, `eng-ignore-types.ts` and `index.ts`) and add your `ROLE_MATCHERS`, which are keywords pertaining to job titles you'd like to see in your matches
 6. Next, add the components for `ROLE_EXCLUSIONS`, which are keywords pertaining to job titles you'd like to filter out of your matches
 7. Run `npm run dev` to spin up the local web server
-8. Run `npm run start:node` to spin up the json-server (for dismissing jobs)
+8. Run `npm run start:db` to spin up the json-server (for dismissing jobs)
 9. Navigate to `http://localhost:5173` in your browser
 
 ## Acceptance Criteria (also WIP)
